@@ -1,0 +1,7 @@
+{
+  "reference_value_at_100": 6.036110255027333,
+  "paper_reference_value": 6.036110255,
+  "reference_cpu_seconds": 46.99631351800002,
+  "M_ref": 256,
+  "N_ref": 16384
+}
