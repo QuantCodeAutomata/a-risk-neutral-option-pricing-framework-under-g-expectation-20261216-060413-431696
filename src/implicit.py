@@ -100,7 +100,7 @@ class ImplicitSolver:
         neumann: bool = False,
     ) -> tuple[np.ndarray, int]:
         """One implicit time step; returns the new field and the number of linear solves (policy iterations).
-        Iteration starts from V^n; it stops when the maximising policy is unchanged (the iterate then solves
+        Iteration starts from the fixed lowest-covariance policy; it stops when the maximising policy is unchanged (the iterate then solves
         Eq. 20 exactly) or when the iterate changes by less than POLICY_SOLUTION_TOL."""
         size = self.m + 1
         rhs = np.zeros(size * size)
@@ -110,7 +110,9 @@ class ImplicitSolver:
         u = v_n.copy()
         if not neumann:
             u[self.boundary_mask] = boundary_data[self.boundary_mask]
-        policy = select_policy(u, self.h, self.box)
+        # initial policy: lowest covariance control, c12 = c12_low, at every interior node
+        shape = (self.m - 1, self.m - 1)
+        policy = (np.zeros(shape, bool), np.zeros(shape, bool), np.zeros(shape, bool))
         for k in range(1, config.POLICY_MAX_ITER + 1):
             u_new = spsolve(self.assemble(policy, neumann), rhs).reshape(size, size)
             new_policy = select_policy(u_new, self.h, self.box)

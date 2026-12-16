@@ -21,8 +21,8 @@ Reference value at (100,100) from the explicit scheme with M = 256, N = 16384: 6
 Values at (100,100) (Table 3; explicit / implicit) equal the paper's 6.741770 / 6.783092, 6.078744 / 6.098074, 6.014005 / 6.018880, 6.026098 / 6.027366 — reproduced.
 Verdicts: L∞ errors reproduced; empirical orders reproduced (all close to 2); values reproduced.
 
-Implicit policy iterations (linear solves per time step): mean 1.25, 1.39, 1.50, 1.51 for M = 8…64 (paper: 2.19–2.48), maximum 2, 2, 3, 4 (paper: never above 4). Maximum: reproduced; mean: not reproduced (see Deviations).
-CPU at the finest level: explicit 0.20 s, implicit 24.9 s (paper 0.13 s and 27.2 s): the implicit scheme is two orders of magnitude more expensive in both — qualitative result reproduced; absolute times depend on hardware.
+Implicit policy iterations (linear solves per time step): mean 2.13, 2.41, 2.84, 2.93 for M = 8…64 (paper: 2.19–2.48), maximum 3, 3, 4, 4 (paper: never above 4). Maximum: reproduced; mean: partially reproduced (M = 8 and 16 lie within or just below the paper's range, M = 32 and 64 exceed it by up to 18%; see Deviations).
+CPU at the finest level: explicit 0.19 s, implicit 49.5 s (paper 0.13 s and 27.2 s): the implicit scheme is more than two orders of magnitude more expensive in both — qualitative result reproduced; absolute times depend on hardware.
 
 ## Two-Asset Joint Cash-or-Nothing Digital Call: Scheme Behavior Under a Discontinuous Payoff (Section 5.2, Tables 4–5)
 
@@ -37,7 +37,7 @@ Reference value at (100,100): 0.5078803383 (paper 0.5078803383) — reproduced.
 
 Values at (100,100) (explicit / implicit) match the paper at M = 8…64 (0.133096/0.131052, 0.338325/0.335458, 0.446612/0.446192, 0.495177/0.495116) and converge from below — reproduced.
 Orders between 0.5 and 0.8 and nearly identical errors of both schemes — reproduced.
-Implicit policy iterations: mean 1.19, 1.95, 1.54, 1.46 (paper 2.13, 2.86, 2.34, 2.07) — not reproduced; maxima 3, 4, 4, 4 (paper 3–4) — reproduced.
+Implicit policy iterations: mean 2.06, 2.30, 2.46, 2.86 (paper 2.13, 2.86, 2.34, 2.07) — partially reproduced (M = 8 and 32 within 10%, M = 16 is 20% lower and M = 64 is 38% higher; the paper's non-monotone pattern is not matched); maxima 3, 4, 5, 4 (paper 3–4) — partially reproduced (5 at M = 32).
 
 ## Benefits of the Logarithmic Transformation: Stability-Limited Time-Step and CPU Comparison in Asset vs. Log Coordinates (Section 5.3, Tables 7–8)
 
@@ -88,11 +88,11 @@ All tabulated rows reproduced; the difference to the w = 160 reference decreases
 
 ## Deviations from the paper
 
-- Policy-iteration counts (Sections 5.1–5.2): the paper does not specify the initial guess or the stopping criterion. Here the first policy is the maximiser at V^n, iteration stops when the maximising policy is unchanged (or the iterate changes by less than 1e-13), and the count is the number of linear solves per time step including the final confirming solve. The resulting means (1.19–1.95) are lower than the paper's (2.13–2.86 for the digital, 2.19–2.48 for the butterfly). A check on a reduced slice with a different initial policy changes the count, so it depends on this unspecified choice, but no choice that reproduces the paper's values was identified; the cause of the difference was not identified. The solution values and errors are unaffected (they match the paper to the printed digits).
+- Policy-iteration counts (Sections 5.1–5.2): the paper does not specify the initial guess or the stopping criterion. Here the first policy is the fixed lowest-covariance control (c11, c22, c12 at their lower bounds) at every node, iteration stops when the maximising policy is unchanged (or the iterate changes by less than 1e-13), and the count is the number of linear solves per time step. On a slice (M = 8, 16, 32) starting from the maximiser at V^n gave mean counts of 1.1–1.5, while the fixed lowest-covariance start gave 2.1–2.8, much closer to the paper's 2.07–2.86; the counts therefore depend on this unspecified choice, and the remaining differences to the paper's counts (above) were not traced to a specific cause. Solution values and errors are insensitive to it.
 - Mesh sizes for the widths w = 30, 50, 60 are not tabulated in the paper; M = ceil(log-width / 0.01) is used, which reproduces all six tabulated M of Table 10 and gives M = 31, 52, 62.
 - Asset-coordinate scheme (Section 5.3): the paper gives the stability analysis but not the full stencil; centered differences with S-scaled coefficients and the sign-adapted mixed stencil are used, and the value at (100,100) is obtained by bilinear interpolation on the asset grid. N_X and N_S are the smallest integers satisfying the stability bounds (Eqs. 61–62), which gives the tabulated 108/40, 432/160, 1728/637.
 - CPU times come from different hardware and a different sparse solver than the paper's and are not comparable in absolute terms.
 
 ## Not reproduced
 
-Nothing to report beyond the items above: the mean policy-iteration counts (not reproduced) and the M = 160 CPU ratio (partially reproduced) are the only metrics that deviate.
+Nothing to report beyond the items above: the mean and maximum policy-iteration counts (partially reproduced) and the M = 160 CPU ratio (partially reproduced) are the only metrics that deviate.
